@@ -1,30 +1,24 @@
-import csv
 from googleapiclient.discovery import build
-from collections import Counter
-import streamlit as st
-from Senti import extract_video_id
 from googleapiclient.errors import HttpError
-
-import warnings
-warnings.filterwarnings('ignore')
-
+import pandas as pd
+import csv
 # Replace with your own API key
-DEVELOPER_KEY = st.secrets["API_KEY"]
+DEVELOPER_KEY = "AIzaSyCoyJvWQABOhTIYNlhNO93uJZPRfiBu6T8"
 YOUTUBE_API_SERVICE_NAME = 'youtube'
 YOUTUBE_API_VERSION = 'v3'
-# Create a client object to interact with the YouTube API
+
+# Initialize YouTube API client
 youtube = build(YOUTUBE_API_SERVICE_NAME, YOUTUBE_API_VERSION, developerKey=DEVELOPER_KEY)
 
-#video_id=extract_video_id(youtube_link)
-
 def get_channel_id(video_id):
-    response = youtube.videos().list(part='snippet', id=video_id).execute()
-    channel_id = response['items'][0]['snippet']['channelId']
-    return channel_id
-
-#channel_id=get_channel_id(video_id)
-    
-
+    """Retrieve the channel ID for a given video."""
+    try:
+        response = youtube.videos().list(part='snippet', id=video_id).execute()
+        channel_id = response['items'][0]['snippet']['channelId']
+        return channel_id
+    except HttpError as error:
+        print(f'An error occurred while retrieving the channel ID: {error}')
+        return None
 def save_video_comments_to_csv(video_id):
     # Retrieve comments for the specified video using the comments().list() method
     comments = []
@@ -75,23 +69,30 @@ def get_video_stats(video_id):
         return None
     
     
-       
-    
-def get_channel_info(youtube, channel_id):
+def get_channel_info(channel_id):
     try:
+        # Fetch channel details from YouTube API
         response = youtube.channels().list(
             part='snippet,statistics,brandingSettings',
             id=channel_id
         ).execute()
 
-        channel_title = response['items'][0]['snippet']['title']
-        video_count = response['items'][0]['statistics']['videoCount']
-        channel_logo_url = response['items'][0]['snippet']['thumbnails']['high']['url']
-        channel_created_date = response['items'][0]['snippet']['publishedAt']
-        subscriber_count = response['items'][0]['statistics']['subscriberCount']
-        channel_description = response['items'][0]['snippet']['description']
+        # Ensure the response has items and the necessary fields
+        if not response.get('items'):
+            print("No channel information found.")
+            return None
         
+        channel_data = response['items'][0]
 
+        # Extract necessary details safely
+        channel_title = channel_data['snippet'].get('title', 'No Title Available')
+        video_count = channel_data['statistics'].get('videoCount', 'No Video Count Available')
+        channel_logo_url = channel_data['snippet']['thumbnails'].get('high', {}).get('url', 'default_logo_url_here')
+        channel_created_date = channel_data['snippet'].get('publishedAt', 'No Creation Date Available')
+        subscriber_count = channel_data['statistics'].get('subscriberCount', 'No Subscriber Count Available')
+        channel_description = channel_data['snippet'].get('description', 'No Description Available')
+
+        # Return the channel information as a dictionary
         channel_info = {
             'channel_title': channel_title,
             'video_count': video_count,
@@ -104,8 +105,23 @@ def get_channel_info(youtube, channel_id):
         return channel_info
 
     except HttpError as error:
-        print(f'An error occurred: {error}')
+        print(f'An error occurred while fetching channel info: {error}')
         return None
 
-    
 
+    
+def get_video_stats(video_id):
+    try:
+        response = youtube.videos().list(
+            part='statistics',
+            id=video_id
+        ).execute()
+
+        return response['items'][0]['statistics']
+
+    except HttpError as error:
+        print(f'An error occurred: {error}')
+        return None
+    
+    
+       

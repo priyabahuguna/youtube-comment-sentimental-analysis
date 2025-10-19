@@ -21,7 +21,6 @@ This project provides a web application for sentiment analysis of YouTube commen
 
 4. Run the application:
 
-
 ## Usage 🚀
 
 1. Open the application in your web browser.
@@ -31,15 +30,3 @@ This project provides a web application for sentiment analysis of YouTube commen
 3. Wait for the application to retrieve the video and channel information, save the comments to a CSV file, perform sentiment analysis, and display the results. ⌛
 
 4. Explore the sentiment analysis results, video information, and channel information. 📈📺
-
-## Contributing 🤝
-
-Contributions are welcome! If you find any issues or have suggestions for improvements, please open an issue or submit a pull request.
-
-## License 📄
-
-This project is licensed under the [MIT License](LICENSE).
-
-
-
-
